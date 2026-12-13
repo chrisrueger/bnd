@@ -441,7 +441,7 @@ public class CommandLine {
 	 * @param last if this is the last in a multi single character option
 	 */
 	public void assignOptionValue(Map<String, Object> options, Method m, List<String> args, boolean last) {
-		String name = m.getName();
+		String name = optionId(m);
 		Type type = m.getGenericReturnType();
 
 		if (isOption(m)) {
@@ -468,7 +468,7 @@ public class CommandLine {
 			if (Collection.class.isAssignableFrom(m.getReturnType()) || m.getReturnType()
 				.isArray()) {
 
-				Collection<Object> optionValues = (Collection<Object>) options.get(m.getName());
+				Collection<Object> optionValues = (Collection<Object>) options.get(name);
 
 				if (optionValues == null) {
 					optionValues = new ArrayList<>();
@@ -484,6 +484,19 @@ public class CommandLine {
 				options.put(name, parameter);
 			}
 		}
+	}
+
+	/**
+	 * The key under which the value of an option is stored. This must match
+	 * the key used by {@link Configurable} to read the value, i.e. the
+	 * {@link Config#id()} if set, otherwise the method name.
+	 */
+	private static String optionId(Method m) {
+		Config cfg = m.getAnnotation(Config.class);
+		if (cfg == null || cfg.id() == null || cfg.id()
+			.equals(Config.NULL))
+			return m.getName();
+		return cfg.id();
 	}
 
 	/**

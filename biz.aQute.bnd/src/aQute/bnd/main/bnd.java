@@ -4521,6 +4521,18 @@ public class bnd extends Processor {
 		getInfo(mc);
 	}
 
+	@Description("Analyze a bnd workspace or its projects for anomalies, bad practices or optimization potential")
+	@SubCommands(AnalyzeCommand.class)
+	public void _analyze(AnalyzeCommand.AnalyzeOptions options) throws Exception {
+		AnalyzeCommand c = new AnalyzeCommand(this);
+		String help = options._command()
+			.subCmd(options, c);
+		if (help != null) {
+			out.println(help);
+		}
+		getInfo(c);
+	}
+
 	@Description("Maintain Maven Bnd Repository GAV files")
 	@SubCommands(MbrCommand.class)
 	public void _mbr(MbrCommand.MrOptions options) throws Exception {

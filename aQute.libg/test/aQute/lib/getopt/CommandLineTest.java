@@ -1,5 +1,6 @@
 package aQute.lib.getopt;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -9,6 +10,7 @@ import java.util.Collection;
 
 import org.junit.jupiter.api.Test;
 
+import aQute.configurable.Config;
 import aQute.lib.collections.ExtList;
 import aQute.lib.justif.Justif;
 import aQute.libg.reporter.ReporterAdapter;
@@ -169,5 +171,34 @@ public class CommandLineTest {
 			getopt.execute(c, "commandThreeOptions", new ExtList<>());
 			fail();
 		} catch (Error e) {}
+	}
+
+	interface ConfigIdOptions extends Options {
+		@Config(id = "fail-on")
+		String failOn();
+
+		@Config(id = "multi-value")
+		String[] multiValue();
+	}
+
+	public static class CommandConfigId {
+		public String	failOn;
+		public String[]	multiValue;
+
+		public void _configId(ConfigIdOptions options) {
+			failOn = options.failOn();
+			multiValue = options.multiValue();
+		}
+	}
+
+	@Test
+	public void testConfigId() throws Exception {
+		CommandLine getopt = new CommandLine(rp);
+		CommandConfigId c = new CommandConfigId();
+		getopt.execute(c, "configId", new ExtList<>("--fail-on", "info", "--multi-value", "a", "-m", "b"));
+		assertEquals("info", c.failOn);
+		assertArrayEquals(new String[] {
+			"a", "b"
+		}, c.multiValue);
 	}
 }
