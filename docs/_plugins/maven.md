@@ -76,7 +76,7 @@ The class name of the plugin is `aQute.bnd.repository.maven.provider.MavenBndRep
 | `name`           | `NAME`| `Maven` | The name of the repository.|
 | `index`          | `PATH`| `cnf/<name>.mvn` | The path to the _index_ file. The index file is a list of Maven _coordinates_ (text with one GAV per line or pom.xml).|
 | `checksumFile`   | `PATH`| `<index-dir>/<index-filename>.checksums` | The path to the trusted checksum file relative to `build.bnd`. If not specified, defaults to a `.checksums` sidecar file next to the index file. See [Trusted Checksum Verification](#trusted-checksum-verification).|
-| `checksumRecord`   | `boolean` | `false` | When set to `true`, the repository generates (records) the trusted checksum file after successful repository initialization. Checksums are computed for all artifacts currently listed in the index file and written to the default sidecar location (`<index>.checksums`) or the path specified by `checksumFile`. **Important:** `checksumRecord=true` does not bootstrap `checksumPolicy=strict` on a missing checksum file; strict initialization fails before recording can run. 
+| `checksumRecord`   | `boolean` | `false` | **Deprecated** since bnd 7.6.0, targeted for removal in bnd 8.0. Use the [trusted checksums action](#generating-checksums-file-in-bndtools) or [`bnd action trusted-checksums.create`](#generating-checksums-file-from-the-command-line) instead. When set to `true`, the repository generates (records) the trusted checksum file after successful repository initialization. Checksums are computed for all artifacts currently listed in the index file and written to the default sidecar location (`<index>.checksums`) or the path specified by `checksumFile`. **Important:** `checksumRecord=true` does not bootstrap `checksumPolicy=strict` on a missing checksum file; strict initialization fails before recording can run. 
 | `checksumPolicy`   | enum `strict` `strict-jar-only` `lenient` | `lenient` | Controls how checksums are validated when a checksum file is present. See [Checksum Policy](#checksum-policy) for details. |
 | `tags`           | `STRING`|  | Comma separated list of tags. (e.g. resolve, baseline, release) Use a placeholder like &lt;&lt;EMPTY&gt;&gt; to exclude the repo from resolution. The `resolve` tag is picked up by the [-runrepos](/instructions/runrepos.html) instruction.|
 | `source`         | `STRING`| `org.osgi:org.osgi.service.log:1.3.0 org.osgi:org.osgi.service.log:1.2.0` | A space, comma, semicolon, or newline separated GAV string. |
@@ -232,6 +232,12 @@ org.osgi:osgi.core:6.0.0=sha256:a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6
 ```
 
 ### Generating the Checksums File
+
+The recommended way to create or update the trusted checksums file is the "Create Trusted Checksums file" action, see [Generating checksums file in Bndtools](#generating-checksums-file-in-bndtools) and [Generating checksums file from the command line](#generating-checksums-file-from-the-command-line). It keeps changed trusted checksums unless forced, works when the repository fails to initialize because of the trusted checksum verification, and records everything `checksumPolicy=strict` requires.
+
+#### checksumRecord (deprecated)
+
+**Deprecated:** `checksumRecord` is deprecated since bnd 7.6.0 and targeted for removal in bnd 8.0, and a warning is reported when it is set. It rewrites the trusted checksums file, which should be reviewed and committed, on every repository initialization and trusts whatever was downloaded. Use the action instead.
 
 The `checksumRecord` configuration option enables automatic generation of the trusted checksum file after successful repository initialization.
 

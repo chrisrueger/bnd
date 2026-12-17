@@ -760,7 +760,12 @@ public class MavenBndRepository extends BaseRepository implements RepositoryPlug
 
 
 			// Generate trusted checksums file if recording is enabled
-			if (configuration.checksumRecord()) {
+			@SuppressWarnings("removal")
+			boolean checksumRecord = configuration.checksumRecord();
+			if (checksumRecord) {
+				reporter.warning(
+					"The checksumRecord option of repository %s is deprecated since bnd 7.6.0 and targeted for removal in bnd 8.0. Use the 'trusted checksums' action in Bndtools or 'bnd action trusted-checksums.create' to create or update the trusted checksums file instead",
+					name);
 				try {
 					TrustedChecksums.createTrustedChecksumFile(storage, trustedChecksums.getFile(),
 						index.getArchives());
